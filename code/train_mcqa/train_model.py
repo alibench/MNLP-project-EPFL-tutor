@@ -1,8 +1,5 @@
 """
-Exact script version of the original Colab notebook that fine-tunes
-Qwen/Qwen3-0.6B-Base on the alibenchek/MNLP_M3_mcqa_dataset.
-
-Every hyper-parameter, random seed, and preprocessing step is unchanged.
+Script that fine-tunes Qwen/Qwen3-0.6B-Base on the alibenchek/MNLP_M3_mcqa_dataset.
 """
 
 import os, string, torch
@@ -27,7 +24,7 @@ if not os.getenv("SKIP_HF_LOGIN", "").strip():
 # ------------------------------------------------------------------
 print("🔹 Loading dataset …")
 raw_dataset = load_dataset("alibenchek/MNLP_M3_mcqa_dataset")
-dataset     = raw_dataset["train"]          # same split as notebook
+dataset     = raw_dataset["train"]          
 
 def format_example(example):
     question = example["question"].strip()
@@ -35,9 +32,9 @@ def format_example(example):
 
     prompt_lines = [f"Question: {question}", "Choices:"]
     if isinstance(choices, dict):
-        items = sorted(choices.items())                # A,B,C… order
+        items = sorted(choices.items())            
     else:
-        items = [(string.ascii_uppercase[i], txt)      # map list → A,B,C…
+        items = [(string.ascii_uppercase[i], txt)   
                  for i, txt in enumerate(choices)]
 
     for label, text in items:
@@ -49,7 +46,7 @@ def format_example(example):
 
 processed = dataset.map(format_example, remove_columns=dataset.column_names)
 
-MAX_SAMPLES = 50_000                                   # unchanged
+MAX_SAMPLES = 50_000                                   
 processed   = processed.shuffle(seed=42).select(range(MAX_SAMPLES))
 
 split         = processed.train_test_split(test_size=0.1, seed=42)
@@ -57,7 +54,7 @@ train_dataset = split["train"]
 eval_dataset  = split["test"]
 
 # ------------------------------------------------------------------
-# 3. Model & tokenizer (identical dtypes/flags)
+# 3. Model & tokenizer
 # ------------------------------------------------------------------
 model_name = "Qwen/Qwen3-0.6B-Base"
 tokenizer  = AutoTokenizer.from_pretrained(model_name, use_fast=False)
@@ -68,7 +65,7 @@ model      = AutoModelForCausalLM.from_pretrained(
 )
 
 # ------------------------------------------------------------------
-# 4. Training arguments  – exact copy
+# 4. Training arguments 
 # ------------------------------------------------------------------
 MAX_SEQ       = 2048
 MICRO_BATCH   = 2
@@ -99,14 +96,14 @@ training_args = SFTConfig(
 )
 
 # ------------------------------------------------------------------
-# 5. Trainer – note the same (slightly odd) `processing_class`
+# 5. Trainer 
 # ------------------------------------------------------------------
 trainer = SFTTrainer(
     model=model,
     train_dataset=train_dataset,
     eval_dataset=eval_dataset,
     args=training_args,
-    processing_class=tokenizer      # ← exactly as in Colab cell
+    processing_class=tokenizer
 )
 
 # ------------------------------------------------------------------
