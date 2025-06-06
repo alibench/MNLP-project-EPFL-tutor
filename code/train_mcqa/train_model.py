@@ -9,7 +9,7 @@ from trl import SFTConfig, SFTTrainer
 from huggingface_hub import notebook_login, HfApi
 
 # ------------------------------------------------------------------
-# 1. (Notebook line-for-line) optional login - will prompt only if
+# 1. (Notebook line-for-line) optional HF login - will prompt only if
 #    the user has a browser/token.  Skip it in CI by setting the env
 #    SKIP_HF_LOGIN=1.
 # ------------------------------------------------------------------
@@ -20,7 +20,7 @@ if not os.getenv("SKIP_HF_LOGIN", "").strip():
         print("💡  Hugging Face login skipped:", e)
 
 # ------------------------------------------------------------------
-# 2. Dataset loading & preprocessing - identical to notebook
+# 2. Dataset loading & preprocessing
 # ------------------------------------------------------------------
 print("🔹 Loading dataset …")
 raw_dataset = load_dataset("alibenchek/MNLP_M3_mcqa_dataset")
