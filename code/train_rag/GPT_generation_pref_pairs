@@ -1,0 +1,80 @@
+import gpt_wrapper
+
+# Configuration de l'API
+gpt_wrapper.api_base = "http://mnlp-backend-lb-1062233132.eu-central-1.elb.amazonaws.com"
+gpt_wrapper.api_key = ""
+
+from gpt_wrapper.chat import Chat
+from datasets import load_dataset
+import json
+import math
+
+# ==== CONFIGURATION ====
+DATASET_NAME = "OmarIDK/pref_pair_base_with_id"
+SPLIT = "train"
+BATCH_SIZE = 50
+OUTPUT_FILE = "prefpair_questions_final.json"
+
+# Charger le dataset
+dataset = load_dataset(DATASET_NAME)[SPLIT]
+dataset = dataset.filter(lambda x: x["question_body"] is not None)
+
+# Nouvelle session GPT
+chat = Chat.create("STEM MCQA question gen")
+
+instruction = (
+    "You are helping train a RAG model for STEM MCQA questions."
+
+    "Given a list of existing questions and their IDs, your task is to generate a new, similar question for each one. The new question should be:"
+    "- Related to the same topic,"
+    "- Formulated differently (i.e., not a paraphrase),"
+    "- At a similar difficulty level,"
+    "- Not too obvious or trivial,"
+    "- Well-suited for STEM multiple-choice QA settings."
+
+    "Return your answer strictly in this JSON format:"
+
+    '[{"id": "..", "question_gpt": "..."},{"id": "..", "question_gpt": "..."},...]'
+    "we are going to use (parsed = json.loads(response.content)) on the result so dont put json in front "
+    "Here is the list of questions with their IDs:"
+)
+
+# Préparer les données
+data = [{"id": row["id"], "question_body": row["question_body"]} for row in dataset]
+n_batches = math.ceil(len(data) / BATCH_SIZE)
+results = []
+
+for i in range(n_batches):
+    batch = data[i * BATCH_SIZE: (i + 1) * BATCH_SIZE]
+    titles_text = "\n".join(f"{item['id']}. {item['question_body']}" for item in batch)
+    prompt = f"{instruction}\n\nTitles:\n{titles_text}"
+
+    try:
+        response = chat.ask(prompt)
+        # Tenter d'analyser le JSON
+        print(response)
+        parsed = json.loads(response.content)
+        results.extend(parsed)
+        # === Affichage du budget
+        budget_info = Chat.budget()
+        used = budget_info["usage"]
+        limit = budget_info["limit"]
+        remaining = limit - used
+        percent = used / limit * 100
+
+        print(f"🧾 Budget utilisé : {used:,} / {limit:,} tokens ({percent:.2f}%)")
+        print(f"🧮 Tokens restants : {remaining:,}")
+
+        # Afficher le nombre de tokens
+        usage = response.to_dict().get("usage", {})
+        print(f"✅ Batch {i+1}/{n_batches} | Tokens utilisés: {usage.get('total_tokens', 'N/A')}")
+
+    except Exception as e:
+        print(f"❌ Erreur au batch {i+1}: {e}")
+        continue
+
+# Sauvegarde finale
+with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+    json.dump(results, f, indent=2)
+
+print(f"✅ {len(results)} questions générées et sauvegardées dans '{OUTPUT_FILE}'")
