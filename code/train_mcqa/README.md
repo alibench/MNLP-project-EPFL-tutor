@@ -62,6 +62,9 @@ and drop them into `train_mcqa/data/raw/`:
 ### EPFL preference data
 `m1_preference_data.json` is already included and loaded by the notebook.
 
+> **Note**  
+> This repo tracks `train_mcqa/m1_preference_data.json` with **Git LFS**.  
+> Make sure Git LFS is installed (`brew install git-lfs` or `apt-get install git-lfs`)
 
 ---
 
