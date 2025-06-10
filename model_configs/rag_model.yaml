@@ -10,7 +10,7 @@ model:
     embedding_model: "OmarIDK/MNLP_M3_document_encoder" # Change <HF_USERNAME_team_member_RAG> to your own Huggingface username that holds the repo MNLP_M3_document_encoder
     docs_name_or_path: "OmarIDK/M3_RAG_doc" # Change this to your own repo name for the RAG document on huggingface hub
     similarity_fn: cosine # Select the similarity function to use, options are: cosine, dot_product, max_inner_product, jaccard
-    top_k: 15 # Choose the number of documents to retrieve
+    top_k: 10 # Choose the number of documents to retrieve
     num_chunks: 100000 # This is the limit we set for the number of chunks to retrieve from the document where each chunk is 512 tokens
 
   # Ignore this section, do not modify!
