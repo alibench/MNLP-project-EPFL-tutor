@@ -34,7 +34,17 @@ code
 ```bash
 bash train_dpo.sh
 ```
-Runs the full pipeline. If you want a custom environment or manual control, see below.
+This script runs the full pipeline.
+
+Please create a virtual environment before running the script, the script will install all necessary dependencies.
+
+You'll need to include the m1_preference_data.json file in the 'data' directory.
+
+Currently, the script first generates the dataset (this takes some time, please be patient the script isn't stuck), then it trains the model on the generated dataset pulled from HuggingFace.
+
+If you wish to only train the model without re-generating the dataset, you can comment out the dataset generation part in `train_dpo.sh` and run it again.
+
+If you want a custom environment or manual control, see below.
 
 ## 1. Environment setup
 
