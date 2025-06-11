@@ -4,7 +4,6 @@ from sentence_transformers import SentenceTransformer, InputExample, losses
 from torch.utils.data import DataLoader
 
 # === CONFIGURATION ===
-HF_TOKEN = ""  # Remplace par ton token HuggingFace
 DATASET_NAME = "OmarIDK/question_doc_final_negatif"
 OUTPUT_DIR = "trained_retriever_model"
 
