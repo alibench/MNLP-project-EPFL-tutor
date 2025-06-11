@@ -1,0 +1,10 @@
+transformers>=4.51.3
+trl>=0.17.0
+# torch>=2.2.2
+scikit-learn>=1.6.1
+datasets>=3.6.0
+numpy>=1.26.4
+wandb>=0.19.11
+tqdm>=4.67.1
+polars>=0.20.0
+html5lib>=1.1
