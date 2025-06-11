@@ -2,16 +2,13 @@
 from datasets import load_dataset
 from sentence_transformers import SentenceTransformer, InputExample, losses
 from torch.utils.data import DataLoader
-from huggingface_hub import login
 
 # === CONFIGURATION ===
 HF_TOKEN = ""  # Remplace par ton token HuggingFace
 DATASET_NAME = "OmarIDK/question_doc_final_negatif"
-OUTPUT_DIR = ""
-PUSH_NAME = ""
+OUTPUT_DIR = "trained_retriever_model"
 
-# === Connexion Hugging Face
-login(token=HF_TOKEN)
+
 
 # === Charger le dataset
 dataset = load_dataset(DATASET_NAME)
@@ -40,6 +37,3 @@ model.fit(
 
 print(f"✅ Modèle entraîné sauvegardé dans : {OUTPUT_DIR}")
 
-# === Push vers Hugging Face Hub
-model.push_to_hub(PUSH_NAME)
-print(f"📤 Modèle pushé sur Hugging Face : {PUSH_NAME}")
