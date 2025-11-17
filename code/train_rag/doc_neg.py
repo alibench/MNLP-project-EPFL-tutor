@@ -2,11 +2,12 @@ from datasets import load_dataset, Dataset
 import pandas as pd
 import random
 from huggingface_hub import login
+import os
 
 # ==== CONFIGURATION ====
 DATASET_NAME = "OmarIDK/question_doc_final"  # à adapter
 OUTPUT_DATASET_NAME = "OmarIDK/question_doc_final_negatif"
-HF_TOKEN = "HF_TOKEN_REMOVED"  # Remplace par ton token HF
+HF_TOKEN = os.getenv("HF_TOKEN", "")  # no secret in code
 
 # Connexion à Hugging Face Hub
 login(HF_TOKEN)
@@ -16,6 +17,7 @@ dataset = load_dataset(DATASET_NAME)["train"]
 df = pd.DataFrame(dataset)
 
 # Vérification des colonnes requises
+
 assert "doc" in df.columns and "question" in df.columns, "Le dataset doit contenir les colonnes 'doc' et 'question'."
 
 # Mélange des documents pour créer des docs négatifs
